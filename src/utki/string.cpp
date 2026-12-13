@@ -375,6 +375,18 @@ void string_parser::skip_inclusive_until(char c)
 
 char string_parser::skip_inclusive_until_one_of(utki::span<const char> c)
 {
+	auto found = this->skip_until_one_of(c);
+
+	if (found != '\0') {
+		// consume the character which stopped the skipping
+		this->skip_char();
+	}
+
+	return found;
+}
+
+char string_parser::skip_until_one_of(utki::span<const char> c)
+{
 	for (; !this->view.empty(); this->view = this->view.substr(1)) {
 #if CFG_CPP >= 20
 		auto i = std::ranges::find(c, this->view.front());
@@ -382,11 +394,15 @@ char string_parser::skip_inclusive_until_one_of(utki::span<const char> c)
 		auto i = std::find(c.begin(), c.end(), this->view.front());
 #endif
 		if (i != c.end()) {
-			this->view = this->view.substr(1);
 			return *i;
 		}
 	}
 	return '\0';
+}
+
+char string_parser::skip_until_digit()
+{
+	return this->skip_until_one_of("0123456789");
 }
 
 void string_parser::skip_char(char c)
