@@ -930,6 +930,96 @@ const tst::set set("string", [](tst::suite& suite) {
 		}
 	});
 
+	suite.add("string_parser_skip_until_one_of", []() {
+		auto str = "Hello _ World!";
+
+		utki::string_parser p(str);
+
+		{
+			const std::array<char, 2> one_of = {'W', 'o'};
+			auto c = p.skip_until_one_of(one_of);
+			tst::check(!p.empty(), SL);
+			tst::check_eq(p.peek_char(), 'o', SL);
+			tst::check_eq(c, 'o', SL);
+		}
+
+		{
+			auto c = p.skip_until_one_of({'d', '!'});
+			tst::check(!p.empty(), SL);
+			tst::check_eq(p.peek_char(), 'd', SL);
+			tst::check_eq(c, 'd', SL);
+		}
+
+		{
+			// nothing left to skip, the end of string is reached
+			auto c = p.skip_until_one_of({'z'});
+			tst::check(p.empty(), SL);
+			tst::check_eq(c, '\0', SL);
+		}
+	});
+
+	suite.add("string_parser_skip_until_one_of__empty_char_set", []() {
+		auto str = "Hello _ World!";
+
+		utki::string_parser p(str);
+
+		{
+			auto c = p.skip_until_one_of({});
+			tst::check(p.empty(), SL);
+			tst::check_eq(c, '\0', SL);
+		}
+	});
+
+	suite.add("string_parser_skip_until_digit", []() {
+		auto str = "OpenGL ES 3.2 Mesa 25.0.7";
+
+		utki::string_parser p(str);
+
+		auto c = p.skip_until_digit();
+		tst::check(!p.empty(), SL);
+		tst::check_eq(p.peek_char(), '3', SL);
+		tst::check_eq(c, '3', SL);
+
+		auto major = p.read_number<uint16_t>();
+		tst::check_eq(major, uint16_t(3), SL);
+
+		p.skip_char('.');
+
+		auto minor = p.read_number<uint16_t>();
+		tst::check_eq(minor, uint16_t(2), SL);
+	});
+
+	suite.add("string_parser_skip_until_digit__no_digits", []() {
+		auto str = "no digits here";
+
+		utki::string_parser p(str);
+
+		auto c = p.skip_until_digit();
+		tst::check(p.empty(), SL);
+		tst::check_eq(c, '\0', SL);
+	});
+
+	suite.add("string_parser_skip_char", []() {
+		auto str = "Hello";
+
+		utki::string_parser p(str);
+
+		p.skip_char();
+		tst::check(!p.empty(), SL);
+		tst::check_eq(p.peek_char(), 'e', SL);
+
+		bool thrown = false;
+		{
+			utki::string_parser pe("");
+			try {
+				pe.skip_char();
+			} catch (std::invalid_argument&) {
+				thrown = true;
+			}
+		}
+		tst::check(thrown, SL);
+	});
+
 	suite.add("string_parser_parse_float_close_to_zero_with_exponent", []() {
 		auto str = "5.47382e-48"; // this number is below the float-precision
 

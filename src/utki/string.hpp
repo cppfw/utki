@@ -457,12 +457,39 @@ public:
 	char skip_inclusive_until_one_of(utki::span<const char> c);
 
 	/**
+	 * @brief Skip until one of given chars.
+	 * Skip characters until one of the given characters is encountered.
+	 * The character which stopped the skipping is not consumed, i.e. the parser remains pointing to it.
+	 * @param c - chars to skip until any of.
+	 * @return the char which stopped the skipping. '\0' in case end of the string reached.
+	 */
+	char skip_until_one_of(utki::span<const char> c);
+
+	/**
+	 * @brief Skip until decimal digit.
+	 * Convenience method equivalent to skip_until_one_of("0123456789").
+	 * The decimal digit which stopped the skipping is not consumed, i.e. the parser remains pointing to it.
+	 * @return the decimal digit which stopped the skipping. '\0' in case end of the string reached.
+	 */
+	char skip_until_digit();
+
+	/**
 	 * @brief Skip expected character.
 	 * Skip one character if it is same as the given character, or throw an exception otherwise.
 	 * @param c - expected character to skip.
 	 * @throw std::invalid_argument - in case the skipped character is not as expected.
 	 */
 	void skip_char(char c);
+
+	/**
+	 * @brief Skip one character.
+	 * Skip one character regardless of its value.
+	 * @throw std::invalid_argument - in case the string is empty.
+	 */
+	void skip_char()
+	{
+		this->read_char();
+	}
 
 	/**
 	 * @brief Read word.
